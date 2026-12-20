@@ -1,0 +1,1 @@
+-- Local-only seed data. The skill catalog itself is created by a migration.

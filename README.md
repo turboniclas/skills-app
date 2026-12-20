@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Skills-App
 
-## Getting Started
+Jeden Tag einen Skill üben, nicht nur darüber lesen. Eine PWA mit Next.js und Supabase.
 
-First, run the development server:
+Was schon geht: Login per E-Mail (Code oder Link, ohne Passwort), ein Skill des Tages für alle, Häkchen „Heute geübt“ mit Rückgängig. Die MVP-Liste steht in [docs/mvp.md](docs/mvp.md), die Regeln für Coding-Agenten in [CLAUDE.md](CLAUDE.md).
+
+## Einmalig einrichten
+
+Du brauchst [Node.js 22+](https://nodejs.org), pnpm (`npm install -g pnpm`) und einen kostenlosen [Supabase](https://supabase.com)-Account.
+
+1. **Repo klonen und Pakete installieren**
+   ```bash
+   git clone https://github.com/turboniclas/skills-app.git
+   cd skills-app
+   pnpm install
+   ```
+2. **Supabase-Projekt anlegen** auf supabase.com (Region z. B. Frankfurt).
+3. **Datenbank aufsetzen**: Tabellen, Sicherheitsregeln und die ersten 7 Skills einspielen.
+   ```bash
+   pnpm exec supabase login
+   pnpm exec supabase link --project-ref <deine-project-ref>
+   pnpm exec supabase db push
+   ```
+   Die Project-Ref steht in der Supabase-URL: `https://<project-ref>.supabase.co`.
+4. **Umgebungsvariablen**: `.env.example` nach `.env.local` kopieren und URL und Publishable Key eintragen (Supabase: Project Settings → API Keys).
+5. **Login-Mail anpassen**, damit sie den 6-stelligen Code enthält: Supabase → Authentication → Emails → Templates → „Magic Link“. Inhalt aus [supabase/templates/magic_link.html](supabase/templates/magic_link.html) hineinkopieren.
+6. **Redirect-URLs** erlauben: Supabase → Authentication → URL Configuration. Site URL auf deine Vercel-Adresse setzen und unter Redirect URLs `http://localhost:3000/auth/callback` sowie `https://<deine-domain>/auth/callback` eintragen.
+
+## Lokal starten
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
 pnpm dev
-# or
-bun dev
+```
+Dann http://localhost:3000 öffnen. In VS Code: Ordner öffnen, Terminal (Strg+ö) und denselben Befehl.
+
+Mit Docker geht es auch komplett lokal ohne Cloud-Projekt: `pnpm db:start`, die angezeigte URL und den Publishable Key in `.env.local` eintragen. Login-Mails landen dann in Mailpit unter http://127.0.0.1:54324.
+
+## Prüfen
+
+```bash
+pnpm check   # Lint (inkl. Architekturgrenzen), Typecheck und Tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Veröffentlichen (Vercel)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Auf [vercel.com](https://vercel.com) „Add New Project“ → dieses GitHub-Repo wählen → die beiden Umgebungsvariablen aus `.env.local` eintragen → Deploy. Danach die Vercel-Adresse in Supabase als Site URL und Redirect URL eintragen (Schritt 6). Auf dem Handy die Seite öffnen und „Zum Home-Bildschirm“ wählen, dann läuft sie wie eine App.
